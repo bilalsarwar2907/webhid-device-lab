@@ -21,7 +21,11 @@ async function connect() {
   device.value = picked
 }
 async function ask() {
-  await device.value?.sendReport(0x10, new Uint8Array([0xff, 0x81, 0x02, 0, 0, 0]))
+  try {
+    await device.value?.sendReport(0x10, new Uint8Array([0xff, 0x81, 0x02, 0, 0, 0]))
+  } catch (err) {
+    log.value.unshift(`Error: ${(err as Error).message}`)
+  }
 }
 </script>
 

@@ -101,4 +101,18 @@ describe('App', () => {
 
     expect(wrapper.text()).toContain('Answer: 2 devices connected')
   })
+    it('shows an error in the log if sending fails', async () => {
+    const device = makeFakeDevice()
+    device.sendReport.mockRejectedValueOnce(new Error('NotAllowedError'))
+    fakeChrome([device])
+    const wrapper = mount(App)
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+
+    const askButton = wrapper.findAll('button').find((b) => b.text() === 'Ask receiver')!
+    await askButton.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Error: NotAllowedError')
+  })
 })
