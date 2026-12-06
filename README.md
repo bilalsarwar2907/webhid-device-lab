@@ -1,48 +1,39 @@
-# .
+# WebHID Device Lab
 
-This template should help get you started developing with Vue 3 in Vite.
+![CI](https://github.com/bilalsarwar2907/webhid-device-lab/actions/workflows/ci.yml/badge.svg)
 
-## Recommended IDE Setup
+I built this project to learn how WebHID works and how a browser can communicate with hardware devices. The app connects to a Logitech receiver, sends simple commands, and shows the responses in real time.HID++ is the language Logitech devices use to communicate. In this project, I send a message to the receiver and display the reply in the browser.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+<!-- GIF goes here later -->
 
-## Recommended Browser Setup
+## What it does
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- **Connect device**: opens Chrome's HID picker
+- **Device info**: name, vendor ID and product ID in hex (e.g. `0x046D` / `0xC548`)
+- **Send and receive**: sends a HID++ question to a Logitech receiver and shows the answer live
 
-## Type Support for `.vue` Imports in TS
+## Tested with real hardware
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+Logitech MX Master 3S + keyboard on a Logi Bolt receiver.
 
-## Customize configuration
+    Sent:     10 FF 81 02 00 00 00   → "how many devices are connected?"
+    Answer:   10 FF 81 02 00 02 00   → 2 devices
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+At first, I got a NotAllowedError when sending messages to the receiver. After checking the browser console, I discovered that Chrome showed two similar "USB Receiver" devices and my code was selecting the wrong one. I wrote a test for the problem, updated the code to choose the correct receiver, and the communication started working.
 
-## Project Setup
+## How it's built
 
-```sh
+- Vue 3 + TypeScript + Vite
+- Tests first (TDD) with Vitest, using a fake device, so no hardware is needed in tests
+- GitHub Actions runs the type check, tests and build on every push
+
+## Run it
+
+```bash
 npm install
+npm run dev          # open in Chrome or Edge
+npx vitest run       # run the tests
 ```
 
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
+Browsers block normal keyboard and mouse input in WebHID for security.
+Vendor channels (like Logitech's HID++) are allowed.
