@@ -13,7 +13,8 @@ function createWindow() {
   ses.on('select-hid-device', async (event, details, callback) => {
     event.preventDefault()
     const devices = details.deviceList
-    const names = devices.map((d) => d.name || 'Unnamed device')
+    const hex = (n) => '0x' + n.toString(16).toUpperCase().padStart(4, '0')
+    const names = devices.map((d) => `${d.name || 'Unnamed device'}  (${hex(d.vendorId)} / ${hex(d.productId)})`)
     const { response } = await dialog.showMessageBox(win, {
       message: 'Choose a HID device',
       buttons: [...names, 'Cancel'],
