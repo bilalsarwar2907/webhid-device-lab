@@ -115,4 +115,13 @@ describe('App', () => {
 
     expect(wrapper.text()).toContain('Error: NotAllowedError')
   })
+    it('hides Ask receiver for a non-Logitech device', async () => {
+    fakeChrome([{ ...makeFakeDevice(), vendorId: 0x06cb, productName: 'HIDI2C Device' }])
+    const wrapper = mount(App)
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+
+    const hasAsk = wrapper.findAll('button').some((b) => b.text() === 'Ask receiver')
+    expect(hasAsk).toBe(false)
+  })
 })

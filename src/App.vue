@@ -39,7 +39,7 @@ async function ask() {
     <p>Product ID: {{ toHex16(device.productId) }}</p>
 
     <h3>Live log</h3>
-    <button @click="ask">Ask receiver</button>
+    <button v-if="device.vendorId === 0x046d" @click="ask">Ask receiver</button>
     <p v-if="!log.length">No messages yet.</p>
     <ul>
       <li v-for="(line, i) in log" :key="i">{{ line }}</li>
