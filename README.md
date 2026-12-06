@@ -37,3 +37,28 @@ npx vitest run       # run the tests
 
 Browsers block normal keyboard and mouse input in WebHID for security.
 Vendor channels (like Logitech's HID++) are allowed.
+
+## Desktop app (Electron)
+
+The same Vue code also runs as a desktop app.
+Electron has no device picker of its own, so `electron/main.cjs` shows one,
+with the vendor and product ID next to each device name.
+
+```bash
+npm run electron     # open the desktop app
+```
+
+GitHub Actions builds the app for **Windows** (`.exe`) and **macOS** (`.dmg`)
+when a version tag like `v0.1.0` is pushed. Download it from the **Actions** tab, under Artifacts.
+
+**Why Electron and not Tauri?** On macOS, Tauri uses Safari's engine, which has no WebHID.
+Electron ships Chrome on every platform, so the same WebHID code runs on both.
+
+## Code signing
+
+The builds are **unsigned**, so Windows and macOS show a warning on first launch.
+For a real release I would:
+
+- **macOS:** join the Apple Developer Program (about $99 a year), get a *Developer ID* certificate,
+  and let electron-builder sign and notarize the app in GitHub Actions using secrets.
+- **Windows:** use a code-signing certificate or Azure Trusted Signing.
