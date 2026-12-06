@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { ref, shallowRef } from 'vue'
+import { toHex16, bytesToHex } from './format'
+
+const device = shallowRef<HIDDevice | null>(null)
+const log = ref<string[]>([])
+
+function onMessage(e: HIDInputReportEvent) {
+  const bytes = new Uint8Array(e.data.buffer)
+  log.value.unshift(`Report ${e.reportId}: ${bytesToHex(bytes)}`)
+}
+
+async function connect() {
+  const devices = await navigator.hid.requestDevice({ filters: [] })
+   const picked = devices.find((d) => d.collections?.some((c) => c.outputReports?.length)) ?? devices[0]
+  if (!picked) return
+  if (!picked.opened) await picked.open()
+  picked.addEventListener('inputreport', onMessage)
+  device.value = picked
+}
+async function ask() {
+  await device.value?.sendReport(0x10, new Uint8Array([0xff, 0x81, 0x02, 0, 0, 0]))
+}
+</script>
+
+<template>
+  <h1>WebHID Device Lab</h1>
+  <button @click="connect">Connect device</button>
+
+  <div v-if="device">
+    <h2>{{ device.productName }}</h2>
+    <p>Vendor ID: {{ toHex16(device.vendorId) }}</p>
+    <p>Product ID: {{ toHex16(device.productId) }}</p>
+
+    <h3>Live log</h3>
+    <button @click="ask">Ask receiver</button>
+    <p v-if="!log.length">No messages yet.</p>
+    <ul>
+      <li v-for="(line, i) in log" :key="i">{{ line }}</li>
+    </ul>
+  </div>
+</template>
+
+<style scoped></style>
