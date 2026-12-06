@@ -4,7 +4,7 @@
 
 I built this project to learn how WebHID works and how a browser can communicate with hardware devices. The app connects to a Logitech receiver, sends simple commands, and shows the responses in real time.HID++ is the language Logitech devices use to communicate. In this project, I send a message to the receiver and display the reply in the browser.
 
-<!-- GIF goes here later -->
+![Demo: connect, pick the receiver, ask and get the answer](docs/demo.gif)
 
 ## What it does
 
