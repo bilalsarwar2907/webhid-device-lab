@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
-import { toHex16, bytesToHex } from './format'
+import { toHex16, bytesToHex, describeReply } from './format'
 
 const device = shallowRef<HIDDevice | null>(null)
 const log = ref<string[]>([])
 
 function onMessage(e: HIDInputReportEvent) {
   const bytes = new Uint8Array(e.data.buffer)
-  log.value.unshift(`Report ${e.reportId}: ${bytesToHex(bytes)}`)
+  const answer = describeReply(e.reportId, bytes)
+  const text = `Report ${e.reportId}: ${bytesToHex(bytes)}`
+  log.value.unshift(answer ? `${text}  →  ${answer}` : text)
 }
 
 async function connect() {

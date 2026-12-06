@@ -89,4 +89,16 @@ describe('App', () => {
     expect(settingsDoor.open).toHaveBeenCalled()
     expect(mouseDoor.open).not.toHaveBeenCalled()
   })
+    it('shows the answer in the log', async () => {
+    const device = makeFakeDevice()
+    fakeChrome([device])
+    const wrapper = mount(App)
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+
+    device.listener!({ reportId: 0x10, data: new DataView(new Uint8Array([0xff, 0x81, 0x02, 0, 2, 0]).buffer) })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Answer: 2 devices connected')
+  })
 })
